@@ -7,7 +7,7 @@
     <style>
         body { font-family: sans-serif; background: #fef9c3; margin: 0; padding: 15px; display: flex; justify-content: center; }
         .wrap { background: #fffef9; max-width: 620px; width: 100%; border-radius: 18px; border: 5px solid #15803d; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .music { position: fixed; bottom: 15px; right: 15px; background: #14532d; color: #fef08a; border: 2px solid #facc15; padding: 10px 14px; border-radius: 25px; font-weight: bold; cursor: pointer; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .music { position: fixed; bottom: 15px; right: 15px; background: #991b1b; color: #fef08a; border: 2px solid #facc15; padding: 10px 15px; border-radius: 25px; font-weight: bold; cursor: pointer; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         .head { background: linear-gradient(180deg, #fef08a, #fde047); padding: 22px 15px; text-align: center; border-bottom: 4px solid #15803d; }
         .head h1 { margin: 0; font-size: 38px; color: #14532d; }
         .head img { max-width: 420px; width: 100%; border-radius: 14px; border: 3px solid #15803d; margin-top: 12px; }
@@ -24,10 +24,11 @@
         .foot { background: #14532d; color: #fef08a; text-align: center; padding: 12px; font-weight: bold; }
     </style>
 </head>
-<body onclick="autoPlay()">
+<body onclick="tryAutoPlay()" ontouchstart="tryAutoPlay()">
 
-<audio id="mantraAudio" src="mantra.mp3" loop></audio>
-<button type="button" class="music" id="mBtn" onclick="togglePlay(event)">🔊 মহামৃত্যুঞ্জয় মন্ত্র</button>
+<!-- পেজ অন হওয়ার সাথে সাথে অটো-প্লে হবে -->
+<audio id="mantraAudio" src="mantra.mp3" autoplay loop></audio>
+<button type="button" class="music" id="mBtn" onclick="stopMusic(event)">🔇 গান বন্ধ করুন</button>
 
 <div class="wrap">
     <div class="head">
@@ -72,30 +73,24 @@
 <script>
     const audio = document.getElementById('mantraAudio');
     const mBtn = document.getElementById('mBtn');
-    let playing = false, muted = false;
+    let stoppedByUser = false;
 
-    function autoPlay() {
-        if (!playing && !muted) {
-            audio.play().then(() => {
-                playing = true;
-                mBtn.innerText = '🔊 মন্ত্র চলছে (বন্ধ করুন)';
-            }).catch(() => {});
+    // পেজ লোড হওয়ার সাথে সাথেই চালানোর চেষ্টা করবে
+    window.addEventListener('load', () => {
+        audio.play().catch(() => {});
+    });
+
+    function tryAutoPlay() {
+        if (!stoppedByUser && audio.paused) {
+            audio.play().catch(() => {});
         }
     }
 
-    function togglePlay(e) {
+    function stopMusic(e) {
         e.stopPropagation();
-        if (playing) {
-            audio.pause();
-            playing = false;
-            muted = true;
-            mBtn.innerText = '🔇 মন্ত্র চালু করুন';
-        } else {
-            audio.play();
-            playing = true;
-            muted = false;
-            mBtn.innerText = '🔊 মন্ত্র চলছে (বন্ধ করুন)';
-        }
+        audio.pause();
+        stoppedByUser = true;
+        mBtn.style.display = 'none'; // গান বন্ধ করার পর বাটনটিও সরে যাবে
     }
 
     function chgFee() {
