@@ -29,6 +29,25 @@
             outline-offset: -8px;
             box-shadow: 0 15px 40px rgba(21, 128, 61, 0.2), 0 0 25px rgba(234, 179, 8, 0.35);
             overflow: hidden;
+            position: relative;
+        }
+
+        /* মিউজিক কন্ট্রোল বাটন */
+        .music-btn {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: linear-gradient(to right, #14532d, #15803d);
+            color: #fef08a;
+            border: 2px solid #facc15;
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+            z-index: 999;
         }
 
         .header-banner {
@@ -161,7 +180,7 @@
             font-size: 24px;
             font-weight: 700;
             color: #14532d;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .qr-container {
@@ -172,6 +191,7 @@
             border: 2px solid #15803d;
             display: inline-block;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
         }
 
         .qr-img {
@@ -181,12 +201,25 @@
             display: block;
         }
 
+        .btn-upi-pay {
+            display: inline-block;
+            background: linear-gradient(to right, #1d4ed8, #2563eb);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 12px 22px;
+            border-radius: 8px;
+            margin: 8px 0 12px 0;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.3);
+        }
+
         .payment-details-row {
             display: flex;
             flex-direction: column;
             gap: 8px;
             align-items: center;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         .gpay-box {
@@ -214,10 +247,6 @@
             font-weight: 600;
             cursor: pointer;
             margin-left: 6px;
-        }
-
-        .copy-btn:hover {
-            background-color: #166534;
         }
 
         .file-upload-box {
@@ -264,12 +293,6 @@
             border-radius: 10px;
             cursor: pointer;
             box-shadow: 0 6px 15px rgba(21, 128, 61, 0.35);
-            transition: transform 0.2s, box-shadow 0.3s;
-        }
-
-        .btn-whatsapp:hover {
-            background: linear-gradient(to right, #166534, #15803d);
-            transform: translateY(-2px);
         }
 
         .note-text {
@@ -296,7 +319,10 @@
         }
     </style>
 </head>
-<body>
+<body onclick="autoStartMusic()">
+
+<!-- মিউজিক চালু/বন্ধ বাটন -->
+<button type="button" class="music-btn" id="musicToggle" onclick="toggleMusic(event)">🔊 আধ্যাত্মিক সুর</button>
 
 <div class="main-wrapper">
     <div class="header-banner">
@@ -354,11 +380,13 @@
 
             <div class="payment-card">
                 <div class="fee-display" id="feeText">প্রদেয় পরামর্শ ফি: ₹১,৫০০</div>
-                <p style="margin: 0; font-size: 14.5px; color: #374151; font-weight: 600;">নিচের QR কোড স্ক্যান করে অথবা UPI / GPay নম্বরে পেমেন্ট করুন:</p>
+                <p style="margin: 0; font-size: 14.5px; color: #374151; font-weight: 600;">QR কোডে হাত দিন অথবা নিচের বাটনে চাপ দিয়ে সরাসরি পেমেন্ট করুন:</p>
                 
-                <div class="qr-container">
-                    <img src="qr.jpg" alt="GPay QR Code" class="qr-img">
-                </div>
+                <a id="qrPayLink" href="upi://pay?pa=prasenjitsarkarnice@okhdfcbank&pn=Prasenjit%20Sarkar&am=1500&cu=INR" class="qr-container">
+                    <img src="qr.jpg~2.jpg" alt="GPay QR Code" class="qr-img">
+                </a>
+                <br>
+                <a id="btnPayLink" href="upi://pay?pa=prasenjitsarkarnice@okhdfcbank&pn=Prasenjit%20Sarkar&am=1500&cu=INR" class="btn-upi-pay">💳 সরাসরি অনলাইন পেমেন্ট করুন (₹১,৫০০)</a>
 
                 <div class="payment-details-row">
                     <div class="gpay-box">
@@ -397,13 +425,104 @@
 </div>
 
 <script>
+    // আধ্যাত্মিক তানপুরা ও ঘণ্টার হালকা সুর (Web Audio API)
+    let audioCtx = null;
+    let isPlaying = false;
+    let userMuted = false;
+    let bellTimer = null;
+    let masterGain = null;
+
+    function startSpiritualSound() {
+        if (isPlaying) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.06, audioCtx.currentTime); // একদম হালকা ও মিষ্টি ভলিউম
+        masterGain.connect(audioCtx.destination);
+
+        // গভীর 'ওঁ' / তানপুরার সুর (136.1 Hz - Om Frequency)
+        const freqs = [136.1, 204.15, 272.2];
+        freqs.forEach(f => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            g.gain.value = 0.25;
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start();
+        });
+
+        // প্রতি ৭ সেকেন্ড পরপর হালকা মন্দিরের ঘণ্টার ধ্বনি
+        function playBell() {
+            if (!isPlaying) return;
+            const now = audioCtx.currentTime;
+            const bellOsc = audioCtx.createOscillator();
+            const bellGain = audioCtx.createGain();
+            bellOsc.type = 'sine';
+            bellOsc.frequency.setValueAtTime(816.6, now);
+            bellGain.gain.setValueAtTime(0.001, now);
+            bellGain.gain.exponentialRampToValueAtTime(0.25, now + 0.05);
+            bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+            bellOsc.connect(bellGain);
+            bellGain.connect(masterGain);
+            bellOsc.start(now);
+            bellOsc.stop(now + 3.6);
+        }
+
+        playBell();
+        bellTimer = setInterval(playBell, 7000);
+        isPlaying = true;
+        document.getElementById('musicToggle').innerText = '🔊 সুর চলছে (বন্ধ করুন)';
+    }
+
+    function stopSpiritualSound() {
+        if (audioCtx) {
+            audioCtx.close();
+            audioCtx = null;
+        }
+        clearInterval(bellTimer);
+        isPlaying = false;
+        document.getElementById('musicToggle').innerText = '🔇 সুর চালু করুন';
+    }
+
+    function autoStartMusic() {
+        if (!isPlaying && !userMuted) {
+            startSpiritualSound();
+        }
+    }
+
+    function toggleMusic(e) {
+        e.stopPropagation();
+        if (isPlaying) {
+            userMuted = true;
+            stopSpiritualSound();
+        } else {
+            userMuted = false;
+            startSpiritualSound();
+        }
+    }
+
     function updateFee() {
         const members = document.getElementById("members").value;
         const feeText = document.getElementById("feeText");
+        const qrPayLink = document.getElementById("qrPayLink");
+        const btnPayLink = document.getElementById("btnPayLink");
+
         if (members === "1-2") {
             feeText.innerText = "প্রদেয় পরামর্শ ফি: ₹১,৫০০";
+            btnPayLink.innerText = "💳 সরাসরি অনলাইন পেমেন্ট করুন (₹১,৫০০)";
+            const link1500 = "upi://pay?pa=prasenjitsarkarnice@okhdfcbank&pn=Prasenjit%20Sarkar&am=1500&cu=INR";
+            qrPayLink.href = link1500;
+            btnPayLink.href = link1500;
         } else {
             feeText.innerText = "প্রদেয় পরামর্শ ফি: ₹২,১০০";
+            btnPayLink.innerText = "💳 সরাসরি অনলাইন পেমেন্ট করুন (₹২,১০০)";
+            const link2100 = "upi://pay?pa=prasenjitsarkarnice@okhdfcbank&pn=Prasenjit%20Sarkar&am=2100&cu=INR";
+            qrPayLink.href = link2100;
+            btnPayLink.href = link2100;
         }
     }
 
@@ -447,7 +566,7 @@
 
         alert("আপনার তথ্য তৈরি হয়ে গেছে! এখন আপনার WhatsApp ওপেন হবে। মেসেজটি পাঠানোর সাথে পেমেন্ট স্ক্রিনশটটিও পাঠিয়ে দেবেন।");
 
-        const whatsappURL = "https://wa.me/" + whatsappNumber + "?text=" + message;
+        const whatsappURL = "https://wa.me" + whatsappNumber + "?text=" + message;
         window.open(whatsappURL, "_blank");
     }
 </script>
