@@ -3,15 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>তন্ত্র জগৎ - আধ্যাত্মিক পরামর্শ</title>
+    <title>তন্ত্র জগৎ - আধ্যাত্মিক যোগাযোগ ও পরামর্শ</title>
     <style>
         body { font-family: sans-serif; background: #fef9c3; margin: 0; padding: 15px; display: flex; justify-content: center; }
-        .wrap { background: #fffef9; max-width: 620px; width: 100%; border-radius: 18px; border: 5px solid #15803d; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .music { position: fixed; bottom: 15px; right: 15px; background: #991b1b; color: #fef08a; border: 2px solid #facc15; padding: 10px 15px; border-radius: 25px; font-weight: bold; cursor: pointer; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .wrap { background: #fffef9; max-width: 640px; width: 100%; border-radius: 18px; border: 5px solid #15803d; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .music { position: fixed; bottom: 15px; right: 15px; background: #991b1b; color: #fef08a; border: 2px solid #facc15; padding: 10px 15px; border-radius: 25px; font-weight: bold; cursor: pointer; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 14px; }
+        .music.stopped { background: #14532d; }
         .head { background: linear-gradient(180deg, #fef08a, #fde047); padding: 22px 15px; text-align: center; border-bottom: 4px solid #15803d; }
         .head h1 { margin: 0; font-size: 38px; color: #14532d; }
         .head img { max-width: 420px; width: 100%; border-radius: 14px; border: 3px solid #15803d; margin-top: 12px; }
-        .body { padding: 22px; }
+        
+        .info-card { background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%); border: 2px solid #15803d; border-radius: 12px; padding: 18px; margin: 20px 20px 5px 20px; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.12); }
+        .info-card h2 { margin: 0 0 10px 0; font-size: 20px; color: #14532d; text-align: center; border-bottom: 2px solid #eab308; padding-bottom: 6px; }
+        .problem-list { margin: 10px 0; padding-left: 20px; color: #1f2937; font-size: 15px; line-height: 1.65; }
+        .problem-list li { margin-bottom: 6px; }
+        .yajna-note { background: #ffffff; border-left: 4px solid #eab308; padding: 10px 12px; border-radius: 6px; font-size: 14.5px; color: #14532d; font-weight: bold; margin-top: 12px; line-height: 1.6; }
+        .schedule-badge { background: #14532d; color: #fef08a; text-align: center; padding: 10px; border-radius: 8px; font-size: 14.5px; font-weight: bold; margin-top: 12px; border: 1.5px solid #facc15; }
+
+        .body { padding: 15px 22px 22px 22px; }
         label { display: block; font-weight: bold; margin: 12px 0 5px; color: #1f2937; }
         input[type="text"], input[type="tel"], select, textarea { width: 100%; padding: 11px; border: 1.5px solid #d4af37; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
         .pay { background: #fefce8; border: 2px solid #eab308; border-radius: 12px; padding: 18px; text-align: center; margin: 18px 0; }
@@ -20,22 +29,43 @@
         .upi-btn { display: inline-block; background: #1d4ed8; color: #fff; text-decoration: none; font-weight: bold; padding: 11px 20px; border-radius: 8px; margin-bottom: 10px; }
         .copy-row { background: #fff; padding: 7px 12px; border-radius: 8px; border: 1px solid #15803d; margin-top: 6px; font-size: 14px; }
         .c-btn { background: #15803d; color: #fff; border: none; padding: 4px 9px; border-radius: 5px; margin-left: 6px; cursor: pointer; }
-        .wa-btn { width: 100%; background: #15803d; color: #fff; border: 2px solid #facc15; padding: 14px; font-size: 17px; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 15px; }
+        
+        .after-pay-notice { background: #fef2f2; border: 1.5px solid #dc2626; color: #991b1b; padding: 12px; border-radius: 8px; font-size: 14.5px; font-weight: bold; text-align: center; margin: 15px 0; line-height: 1.5; }
+        
+        .wa-btn { width: 100%; background: #15803d; color: #fff; border: 2px solid #facc15; padding: 14px; font-size: 17px; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
         .foot { background: #14532d; color: #fef08a; text-align: center; padding: 12px; font-weight: bold; }
     </style>
 </head>
 <body onclick="tryAutoPlay()" ontouchstart="tryAutoPlay()">
 
-<!-- পেজ অন হওয়ার সাথে সাথে অটো-প্লে হবে -->
 <audio id="mantraAudio" src="mantra.mp3" autoplay loop></audio>
-<button type="button" class="music" id="mBtn" onclick="stopMusic(event)">🔇 গান বন্ধ করুন</button>
+<button type="button" class="music" id="mBtn" onclick="toggleMusic(event)">🔇 গান বন্ধ করুন</button>
 
 <div class="wrap">
     <div class="head">
         <h1>তন্ত্র জগৎ</h1>
-        <p style="margin:4px 0 0;font-weight:bold;color:#854d0e;">আধ্যাত্মিক যোগাযোগ ও পরামর্শ</p>
+        <p style="margin:4px 0 0;font-weight:bold;color:#854d0e;">আধ্যাত্মিক যোগাযোগ ও পরামর্শ কেন্দ্র</p>
         <img src="deities.jpg.png" alt="মা মনসা, বাবা ভোলেনাথ ও মা তারা">
     </div>
+
+    <div class="info-card">
+        <h2>॥ আমাদের আধ্যাত্মিক পরামর্শ ও প্রতিকার ॥</h2>
+        <p style="margin:0 0 8px; font-size:14.5px; color:#374151; font-weight:bold;">আপনি বা আপনার পরিবার কি নিচের যেকোনো সমস্যায় জর্জরিত?</p>
+        <ul class="problem-list">
+            <li>দীর্ঘদিন ধরে জটিল রোগে ভুগছেন বা চিকিৎসায় সুফল মিলছে না।</li>
+            <li>হঠাৎ করে চলমান কাজকর্ম, ব্যবসা বা চাকরিতে বাধা ও বন্ধ হয়ে যাওয়া।</li>
+            <li>দীর্ঘদিন ধরে যে বাড়িতে সংসার করছেন, সেখানে হঠাৎ কিছু উল্টোপাল্টা বা অশুভ ঘটনা ঘটছে বলে মনে হচ্ছে।</li>
+            <li>গ্রহদোষ, শুভ কাজে বাধা বা বিবাহে বারবার বিলম্ব হওয়া।</li>
+            <li>অপদেবতার ভর, অশুভ দৃষ্টি বা মানুষের কৃত করণ-কারণ ও তন্ত্রক্রিয়ার প্রভাব।</li>
+        </ul>
+        <div class="yajna-note">
+            ✨ এখানে তন্ত্রের নামে কোনো লোক দেখানো আড়ম্বর নয়—সম্পূর্ণ শাস্ত্রীয় ও প্রকৃত নিয়ম মেনে <b>মহামৃত্যুঞ্জয় যজ্ঞ</b> সহ অন্যান্য বিশেষ যজ্ঞ ও প্রতিকার করা হয়।
+        </div>
+        <div class="schedule-badge">
+            📅 বিশেষ দ্রষ্টব্য: প্রতিদিনই সমস্ত সমস্যা দেখা ও বলা হয়, তবে প্রতিকারমূলক কাজ <b>বৃহস্পতিবার ও রবিবার বাদ দিয়ে</b> বাকি দিনগুলোতে করা হয়।
+        </div>
+    </div>
+
     <div class="body">
         <form onsubmit="sendWA(event)">
             <label>আপনার সম্পূর্ণ নাম *</label>
@@ -61,9 +91,15 @@
                 <div class="copy-row">UPI: <b id="uId">prasenjitsarkarnice@okhdfcbank</b> <button type="button" class="c-btn" onclick="cp('uId')">কপি</button></div>
                 <div class="copy-row">GPay: <b id="gNo">7602767063</b> <button type="button" class="c-btn" onclick="cp('gNo')">কপি</button></div>
             </div>
+
             <label>পেমেন্টের স্ক্রিনশট আপলোড করুন *</label>
             <input type="file" id="sc" accept="image/*" required>
-            <label style="font-weight:normal;margin-top:14px;"><input type="checkbox" required> আমি নিশ্চিত করছি যে সব তথ্য সঠিক এবং পেমেন্ট সম্পন্ন করেছি। *</label>
+
+            <div class="after-pay-notice">
+                📢 জরুরি নির্দেশনা: পেমেন্ট সম্পন্ন করে পেজটি ফিলাপ করে পাঠিয়ে রাখুন। কখন ফোন করবেন, তা আপনার WhatsApp মেসেজেই জানিয়ে দেওয়া হবে।
+            </div>
+
+            <label style="font-weight:normal;margin-top:10px;"><input type="checkbox" required> আমি নিশ্চিত করছি যে সব তথ্য সঠিক এবং পেমেন্ট সম্পন্ন করেছি। *</label>
             <button type="submit" class="wa-btn">WhatsApp-এ তথ্য পাঠান ও সাবমিট করুন</button>
         </form>
     </div>
@@ -75,22 +111,32 @@
     const mBtn = document.getElementById('mBtn');
     let stoppedByUser = false;
 
-    // পেজ লোড হওয়ার সাথে সাথেই চালানোর চেষ্টা করবে
     window.addEventListener('load', () => {
         audio.play().catch(() => {});
     });
 
     function tryAutoPlay() {
         if (!stoppedByUser && audio.paused) {
-            audio.play().catch(() => {});
+            audio.play().then(() => {
+                mBtn.innerText = '🔇 গান বন্ধ করুন';
+                mBtn.classList.remove('stopped');
+            }).catch(() => {});
         }
     }
 
-    function stopMusic(e) {
+    function toggleMusic(e) {
         e.stopPropagation();
-        audio.pause();
-        stoppedByUser = true;
-        mBtn.style.display = 'none'; // গান বন্ধ করার পর বাটনটিও সরে যাবে
+        if (!audio.paused) {
+            audio.pause();
+            stoppedByUser = true;
+            mBtn.innerText = '🔊 গান চালু করুন';
+            mBtn.classList.add('stopped');
+        } else {
+            audio.play();
+            stoppedByUser = false;
+            mBtn.innerText = '🔇 গান বন্ধ করুন';
+            mBtn.classList.remove('stopped');
+        }
     }
 
     function chgFee() {
@@ -117,7 +163,8 @@
                     '%0A*ফোন:* ' + encodeURIComponent(document.getElementById('ph').value) +
                     '%0A*ঠিকানা:* ' + encodeURIComponent(document.getElementById('ad').value) +
                     '%0A*ফি:* ' + encodeURIComponent(s.options[s.selectedIndex].text) +
-                    '%0A*সমস্যা:* ' + encodeURIComponent(document.getElementById('pr').value);
+                    '%0A*সমস্যা:* ' + encodeURIComponent(document.getElementById('pr').value) +
+                    '%0A%0A✅ _আমি পেমেন্ট সম্পন্ন করেছি ও স্ক্রিনশট পাঠাচ্ছি। কখন ফোন করব জানাবেন।_';
         window.open('https://wa.me/' + num + '?text=' + msg, '_blank');
     }
 </script>
